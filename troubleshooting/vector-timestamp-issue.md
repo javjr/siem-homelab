@@ -27,7 +27,7 @@ Loki returned an HTTP 400 response with a timestamp-related rejection.
 ## Investigation
 
 
-**1. Verify Log Forwarding**
+**1. VERIFY LOG FORWARDING**
 
 Wireshark captured Syslog traffic from Alpine Linux to the Debian SIEM server.
 ```bash
@@ -45,13 +45,13 @@ This format does not include an explicit year or timezone.
 </p>
 
 
-**2. Check System Time**
+**2. CHECK SYSTEM TIME**
 
 The Alpine and Debian host clocks were checked and found to be approximately synchronized.
 
 The Vector container displayed its system time in UTC, which was seven hours behind WIB.
 
-**3. Inspect Vector Events**
+**3. INSPECT VECTOR EVENTS**
 
 A temporary Console sink was added to inspect events after the `normalize_logs` transform.
 
@@ -74,7 +74,7 @@ showed that Alpine's local timestamp was interpreted as UTC, resulting in a time
 </p>
 
 
-**4. Identify the Cause**
+**4. IDENTIFY THE CAUSE**
 
 The issue involved timezone interpretation of an RFC 3164 Syslog timestamp without explicit timezone information.
 
@@ -102,8 +102,14 @@ After applying the transformation:
 
 - Vector configuration validation succeeded.
 - The corrected timestamp was visible in the Console sink.
+  <p align="center">
+    <img src="./image/debugging-1.png" alt="debugging" width="1300" />
+  </p>
 - Alpine Linux events were successfully ingested by Loki.
 - Logs became visible in Grafana.
+    <p align="center">
+      <img src="./image/grafa.png" alt="debugging" width="1300" />
+    </p>
 
 ## Result
 

@@ -1,0 +1,39 @@
+sources:
+  syslog_udp:
+    type: syslog
+    address: 0.0.0.0:5514
+    mode: udp
+  syslog_tcp:
+    type: syslog
+    address: 0.0.0.0:1514
+    mode: tcp
+
+transforms:
+  normalize_logs:
+    type: remap
+    inputs:
+      - syslog_udp
+      - syslog_tcp
+    source: |
+      .host = string(.host) ?? "unknown"
+      .severity = string(.severity) ?? "info"
+
+      if .source_ip == "192.168.20.2" {
+        .timestamp = from_unix_timestamp!(
+          to_unix_timestamp!(.timestamp) - 25200
+        )
+      }
+
+sinks:
+  loki_out:
+    type: loki
+    inputs:
+      - normalize_logs
+    endpoint: http://loki:3100
+    encoding:
+      codec: json
+    labels:
+      job: syslog
+      host: "{{host}}"
+      severity: "{{severity}}"
+

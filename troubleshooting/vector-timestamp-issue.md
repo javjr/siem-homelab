@@ -1,4 +1,4 @@
-# Vector Timestamp Issue: Alpine Linux Syslog
+# Vector Timestamp Issue
 
 ## Problem
 
